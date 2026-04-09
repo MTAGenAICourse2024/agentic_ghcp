@@ -1,0 +1,61 @@
+flowchart TB
+    subgraph IDE["VS Code + Copilot"]
+        User[User / Copilot Chat]
+        MCP_Client[MCP Client]
+    end
+
+    subgraph MCP_Server["MCP Server Process"]
+        Stdio[stdio Transport]
+        Router[Tool Router - call_tool]
+        AddDoc[add_document handler]
+        SearchDoc[search_documents handler]
+        ListDoc[list_documents handler]
+        EmbedAll[embed_all handler]
+        GetStats[get_stats handler]
+    end
+
+    subgraph Embedding["Embedding Engine"]
+        Tokenizer[Tokenizer]
+        TFIDF[TF-IDF Vectorizer]
+        CosineSim[Cosine Similarity]
+    end
+
+    subgraph Storage["Redis"]
+        DocHash["kb:docs Hash"]
+        EmbStore["kb:emb:{id} Keys"]
+        EmbList["kb:emb_ids List"]
+    end
+
+    User -->|natural language| MCP_Client
+    MCP_Client -->|JSON-RPC over stdio| Stdio
+    Stdio --> Router
+    Router --> AddDoc
+    Router --> SearchDoc
+    Router --> ListDoc
+    Router --> EmbedAll
+    Router --> GetStats
+
+    AddDoc -->|store doc| DocHash
+    AddDoc -->|auto-embed| TFIDF
+    TFIDF --> Tokenizer
+    TFIDF -->|store vector| EmbStore
+    TFIDF -->|track id| EmbList
+
+    SearchDoc -->|embed query| TFIDF
+    SearchDoc -->|load vectors| EmbStore
+    SearchDoc -->|rank| CosineSim
+    SearchDoc -->|fetch metadata| DocHash
+
+    EmbedAll -->|batch embed| TFIDF
+    ListDoc -->|read| DocHash
+    GetStats -->|read| DocHash
+
+    classDef interface fill:#2E7D32,color:#fff
+    classDef logic fill:#E65100,color:#fff
+    classDef register fill:#1565C0,color:#fff
+    classDef output fill:#C62828,color:#fff
+
+    class User,MCP_Client,Stdio interface
+    class Router,Tokenizer,TFIDF,CosineSim logic
+    class DocHash,EmbStore,EmbList register
+    class AddDoc,SearchDoc,ListDoc,EmbedAll,GetStats output

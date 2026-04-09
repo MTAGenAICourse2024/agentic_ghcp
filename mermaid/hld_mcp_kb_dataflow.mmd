@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor User
+    participant Copilot as Copilot Chat
+    participant MCP as MCP Server
+    participant Embed as Embedding Engine
+    participant Redis as Redis
+
+    Note over User, Redis: Add Document Flow
+    User->>Copilot: "Add a doc about React hooks"
+    Copilot->>MCP: call_tool("add_document", {title, content, category})
+    MCP->>Redis: HSET kb:docs doc_id {metadata}
+    MCP->>Embed: embed_text(title + content)
+    Embed-->>MCP: 256-dim TF-IDF vector
+    MCP->>Redis: SET kb:emb:{doc_id} {vector}
+    MCP->>Redis: RPUSH kb:emb_ids doc_id
+    MCP-->>Copilot: "Document added and embedded"
+    Copilot-->>User: Confirmation with doc ID
+
+    Note over User, Redis: Semantic Search Flow
+    User->>Copilot: "Search for error handling"
+    Copilot->>MCP: call_tool("search_documents", {query})
+    MCP->>Embed: embed_text(query)
+    Embed-->>MCP: query vector
+    MCP->>Redis: LRANGE kb:emb_ids (get all IDs)
+    MCP->>Redis: GET kb:emb:{id} (for each doc)
+    MCP->>MCP: cosine_similarity(query_vec, doc_vec)
+    MCP->>MCP: sort by score, filter > 0.1
+    MCP->>Redis: HGET kb:docs {top_k IDs}
+    MCP-->>Copilot: Ranked results with scores
+    Copilot-->>User: Formatted search results

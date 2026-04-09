@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "knowledge-base": {
+      "command": "python",
+      "args": ["sample_apps/mcp_knowledge_base/mcp_kb_server.py"]
+    }
+  }
+}

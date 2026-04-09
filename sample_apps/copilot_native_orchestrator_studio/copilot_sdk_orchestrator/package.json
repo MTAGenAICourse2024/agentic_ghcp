@@ -1,0 +1,18 @@
+{
+  "name": "copilot-extension-orchestrator",
+  "version": "1.0.0",
+  "description": "Multimodal AI Agent as a GitHub Copilot Extension using @copilot-extensions/preview-sdk",
+  "type": "module",
+  "main": "orchestrator.mjs",
+  "scripts": {
+    "start": "node orchestrator.mjs --serve",
+    "cli": "node orchestrator.mjs --query",
+    "tools": "node orchestrator.mjs --list-tools"
+  },
+  "dependencies": {
+    "@copilot-extensions/preview-sdk": "^5.0.1",
+    "dotenv": "^16.4.7",
+    "https-proxy-agent": "^7.0.6",
+    "node-fetch": "^3.3.2"
+  }
+}

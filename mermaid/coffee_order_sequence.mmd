@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor Customer
+    participant Cashier
+    participant Barista
+
+    Note over Customer, Cashier: Order Placement
+    Customer->>Cashier: One latte, please
+    Cashier->>Customer: What size would you like?
+    Customer->>Cashier: Medium
+
+    Note over Customer, Cashier: Payment
+    Cashier->>Customer: That will be $4.50
+    Customer->>Cashier: Pays $4.50
+    Cashier-->>Customer: Receipt
+
+    Note over Cashier, Barista: Preparation
+    Cashier->>Barista: One medium latte
+    activate Barista
+    Note over Barista: Prepares the latte
+    Barista->>Customer: Medium latte ready!
+    deactivate Barista
+
+    Note over Customer: Picks up the coffee
